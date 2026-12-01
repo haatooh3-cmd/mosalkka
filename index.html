@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>쿠팡추천템</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#F37021" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="쿠팡추천템" />
   <style>
@@ -46,15 +46,20 @@
   <script>
     const TARGET = "https://link.inpock.co.kr/noid";
     const ua = navigator.userAgent.toLowerCase();
+    const isAndroid = ua.includes("android");
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
     // 이미 홈 화면 아이콘으로 실행된 경우 즉시 인포크로 이동
+    // (안드로이드는 PWA 껍데기를 벗고 크롬 일반 탭으로, 그 외는 그대로 이동)
     if (isStandalone) {
-      location.replace(TARGET);
+      if (isAndroid) {
+        location.replace("intent://link.inpock.co.kr/noid#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Flink.inpock.co.kr%2Fnoid;end");
+      } else {
+        location.replace(TARGET);
+      }
     }
 
     const isKakao = ua.includes("kakaotalk");
-    const isAndroid = ua.includes("android");
     const isIOS = /iphone|ipad|ipod/.test(ua);
 
     if ("serviceWorker" in navigator) {
