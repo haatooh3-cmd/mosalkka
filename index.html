@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뭐살까 핫딜 바로가기</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff5a36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="뭐살까 핫딜" />
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #f7f8fa; color: #191f28; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+    .card { width: 100%; max-width: 400px; background: #fff; border-radius: 24px; padding: 28px 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; }
+    .icon { width: 84px; height: 84px; border-radius: 20px; background: #ff5a36; color: #fff; font-size: 28px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin: 0 0 10px; line-height: 1.35; }
+    p { font-size: 16px; color: #4e5968; margin: 0 0 22px; line-height: 1.5; }
+    .btn { display: block; width: 100%; padding: 18px 16px; border: 0; border-radius: 16px; font-size: 18px; font-weight: 700; cursor: pointer; text-decoration: none; box-sizing: border-box; margin-bottom: 12px; }
+    .btn-primary { background: #ff5a36; color: #fff; }
+    .btn-sub { background: #eef1f4; color: #333d4b; font-size: 15px; padding: 14px; }
+    .hidden { display: none; }
+    .guide { background: #f2f4f6; border-radius: 14px; padding: 14px; font-size: 15px; color: #333d4b; line-height: 1.5; margin-bottom: 14px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">뭐살까</div>
+    <h1>화면에 '뭐살까' 아이콘<br/>바로 꺼내 두기</h1>
+    <p id="desc">아래 버튼만 누르시면 카톡 안 들어가고도<br/>폰 화면에서 바로 최저가를 보실 수 있어요.</p>
+
+    <div id="kakao-box" class="hidden">
+      <div class="guide">지금 카톡 안에서 열렸어요!<br/>아래 주황색 버튼을 누르면 설치 화면으로 바로 넘어갑니다.</div>
+      <a id="btn-chrome" class="btn btn-primary" href="#">1단계: 크롬으로 열기</a>
+    </div>
+
+    <div id="install-box" class="hidden">
+      <button id="btn-install" class="btn btn-primary">📲 홈 화면에 아이콘 추가하기</button>
+    </div>
+
+    <div id="manual-box" class="hidden">
+      <div class="guide" id="manual-text"></div>
+    </div>
+
+    <a class="btn btn-sub" href="https://link.inpock.co.kr/noid">지금 바로 핫딜 보러 가기 →</a>
+  </div>
+
+  <script>
+    const TARGET = "https://link.inpock.co.kr/noid";
+    const ua = navigator.userAgent.toLowerCase();
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    // 이미 홈 화면 아이콘으로 실행된 경우 즉시 인포크로 이동
+    if (isStandalone) {
+      location.replace(TARGET);
+    }
+
+    const isKakao = ua.includes("kakaotalk");
+    const isAndroid = ua.includes("android");
+    const isIOS = /iphone|ipad|ipod/.test(ua);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const kakaoBox = document.getElementById("kakao-box");
+    const installBox = document.getElementById("install-box");
+    const manualBox = document.getElementById("manual-box");
+    const manualText = document.getElementById("manual-text");
+
+    if (isKakao && isAndroid) {
+      kakaoBox.classList.remove("hidden");
+      const cleanUrl = location.href.replace(/^https?:\/\//, "");
+      document.getElementById("btn-chrome").href =
+        "intent://" + cleanUrl + "#Intent;scheme=https;package=com.android.chrome;end";
+    } else if (isIOS) {
+      manualBox.classList.remove("hidden");
+      manualText.innerHTML =
+        "아이폰은 아래 <b>공유 버튼(네모+위화살표)</b> 누르신 뒤<br/><b>[홈 화면에 추가]</b>를 눌러 주세요!";
+    } else {
+      manualBox.classList.remove("hidden");
+      manualText.innerHTML =
+        "오른쪽 위(또는 아래) <b>점 3개(⋮)</b>를 누르고<br/><b>[홈 화면에 추가]</b>를 눌러 주세요!";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      manualBox.classList.add("hidden");
+      installBox.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-install").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      location.href = TARGET;
+    });
+  </script>
+</body>
+</html>
