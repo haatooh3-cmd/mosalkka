@@ -51,9 +51,14 @@
 
     // 이미 홈 화면 아이콘으로 실행된 경우 즉시 인포크로 이동
     // (안드로이드는 PWA 껍데기를 벗고 크롬 일반 탭으로, 그 외는 그대로 이동)
+    const INTENT_URL = "intent://link.inpock.co.kr/noid#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Flink.inpock.co.kr%2Fnoid;end";
     if (isStandalone) {
       if (isAndroid) {
-        location.replace("intent://link.inpock.co.kr/noid#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Flink.inpock.co.kr%2Fnoid;end");
+        location.replace(INTENT_URL);
+        // 크롬이 스스로 안 뜨는 기기에서는 그대로 인포크로 이동(화면에 그대로 남지 않게)
+        setTimeout(function () {
+          if (document.visibilityState === "visible") location.replace(TARGET);
+        }, 1200);
       } else {
         location.replace(TARGET);
       }
